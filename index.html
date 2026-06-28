@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<title>Rate & Regulate</title>
+<style>
+  :root {
+    --teal: #2F6E83;
+    --tealLt: #578EA0;
+    --azure: #3987A0;
+    --blue: #2C3552;
+    --burgundy: #8B2635;
+    --burgundyLt: #A8394A;
+    --navy: #1A1A1A;
+    --body: #3A3A3A;
+    --slate: #5E6670;
+    --faint: #9AA1A8;
+    --offwhite: #F5F7FB;
+    --warm: #E9EEF6;
+    --copper: #BF533B;
+    --lightteal: #578EA0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', Arial, sans-serif;
+    background: var(--offwhite);
+    color: var(--body);
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .wordmark {
+    text-align: center;
+    font-family: 'Permanent Marker', cursive;
+    font-size: 26px;
+    color: var(--burgundy);
+    transform: rotate(-2deg);
+    margin-bottom: 2px;
+  }
+  .wordmark span { color: var(--teal); }
+  .eyebrow {
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: 'Anton', Arial, sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    text-transform: uppercase;
+    color: var(--navy);
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+    line-height: 1.05;
+  }
+  .title-accent {
+    width: 48px;
+    height: 4px;
+    background: var(--azure);
+    border-radius: 2px;
+    margin: 0 auto 10px auto;
+  }
+  .sub {
+    text-align: center;
+    color: var(--slate);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid var(--teal);
+    background: white;
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--teal);
+    color: white;
+  }
+  .card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,33,71,0.08);
+    margin-bottom: 16px;
+  }
+  .card-teal { background: #E1EFF0; }
+  .card-copper { background: #F6E5E0; }
+  .card-gold { background: #FCF1D6; }
+  .card-burgundy { background: #F6E3E7; }
+  .card-navy { background: #DEE6EE; }
+  .card-slate { background: #E9EBED; }
+  .scale-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .scale-row {
+    display: flex;
+    align-items: stretch;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    width: 100%;
+    text-align: left;
+  }
+  .num-btn {
+    width: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: white;
+  }
+  .num-emoji {
+    width: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: white;
+  }
+  .num-text {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .scale-row.selected {
+    outline: 3px solid var(--navy);
+  }
+  .scale-label {
+    text-align: center;
+    font-size: 12px;
+    color: var(--slate);
+    margin-bottom: 4px;
+  }
+  .scale-result {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-top: 8px;
+  }
+  .band-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .activity-title {
+    font-family: 'Anton', Arial, sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: 20px;
+    margin-bottom: 8px;
+    color: var(--navy);
+  }
+  .keep-open {
+    background: #FFF4E8;
+    border-left: 4px solid var(--copper);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7A4318;
+    margin-bottom: 14px;
+  }
+  .script {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--navy);
+    margin-bottom: 16px;
+  }
+  .script p { margin-bottom: 10px; }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .btn-primary { background: var(--teal); color: white; }
+  .btn-secondary { background: white; color: var(--teal); border: 2px solid var(--teal); }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { margin-bottom: 0; }
+  .safety-box {
+    background: #FBEAEC;
+    border-left: 4px solid var(--burgundy);
+    padding: 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--burgundy);
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .check-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .check-row .btn { flex: 1; font-size: 13px; padding: 12px 6px; }
+  .breath-circle-wrap {
+    padding-bottom: 56px;
+    display: flex;
+    justify-content: center;
+  }
+  .breath-circle {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: var(--lightteal);
+    margin: 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 800;
+    font-size: 20px;
+    transition: transform 4s ease-in-out, background-color 1s ease-in-out;
+  }
+  .breath-count {
+    font-size: 36px;
+    font-weight: 900;
+    text-align: center;
+    color: var(--navy);
+    margin-top: -40px;
+  }
+  .pattern-select {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .pattern-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 2px solid var(--lightteal);
+    background: white;
+    color: var(--lightteal);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .pattern-btn.active { background: var(--lightteal); color: white; }
+  .btn-toggle {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .btn-toggle::after {
+    content: ' \25BE';
+  }
+  .hist {
+    font-size: 12px;
+    color: var(--slate);
+    margin-top: 8px;
+  }
+  .hidden { display: none; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="wordmark">Fearless <span>Workplace</span></div>
+  <div class="eyebrow">Tools</div>
+  <h1>Rate &amp; Regulate</h1>
+  <div class="title-accent"></div>
+  <div class="sub">Rate it. Get one thing to do right now.</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabCheckBtn" onclick="showTab('check')">Check In</button>
+    <button class="tab-btn" id="tabBreathBtn" onclick="showTab('breath')">Breathe</button>
+  </div>
+
+  <!-- CHECK IN TAB -->
+  <div id="tabCheck">
+
+    <div class="card card-slate">
+      <div class="activity-title">What is this?</div>
+      <div class="script">
+        <p>This is the Subjective Units of Distress Scale, a 0 to 10 scale used in clinical and coaching settings to rate how distressed you feel right now.</p>
+        <p>Pick the number that matches how you feel. The tool gives you one activity suited to that level, walks you through it, then checks back in with you.</p>
+        <p>Stepping in early, at a 4 instead of waiting until a 9, makes the activity work better. Lower numbers respond faster to simple tools.</p>
+      </div>
+    </div>
+
+    <div class="card card-teal" id="scaleCard">
+      <div class="scale-label">Rate how distressed you feel right now</div>
+      <div class="scale-grid" id="scaleGrid"></div>
+      <div class="scale-result" id="scaleSelectedLabel">Tap a number to start</div>
+    </div>
+
+    <div class="card hidden" id="activityCard">
+      <div class="band-tag" id="bandTag"></div>
+      <div class="activity-title" id="activityTitle"></div>
+      <div class="keep-open" id="goalLine"></div>
+      <div class="keep-open">Keep this window open. Follow along here, don't switch away.</div>
+      <div id="safetyBox"></div>
+      <div class="script" id="activityScript"></div>
+      <button class="btn btn-primary" id="doneBtn" onclick="finishActivity()">I did this</button>
+      <button class="btn btn-secondary" onclick="swapActivity()">Try a different one instead</button>
+      <div class="hist" style="text-align:center; margin-top:12px;">
+        Want a breathing reset instead? <a href="#" onclick="showTab('breath'); return false;" style="color:var(--teal); font-weight:700;">Go to the Breathe tab</a>
+      </div>
+    </div>
+
+    <div class="card card-gold hidden" id="helpCard">
+      <div class="activity-title">Quick reflection</div>
+      <div class="script">
+        <p>What did you notice in your body while doing that?</p>
+        <p>Did anything about it feel useful? You don't have to write it down, just notice for a second.</p>
+      </div>
+      <button class="btn btn-primary" onclick="proceedToRecheck()">Continue</button>
+    </div>
+
+    <div class="card card-burgundy hidden" id="recheckCard">
+      <div class="activity-title">Rate it again</div>
+      <div class="scale-label">Where are you now, 0 to 10?</div>
+      <div class="scale-grid" id="recheckGrid"></div>
+    </div>
+
+    <div class="card card-navy hidden" id="nextStepCard">
+      <div class="activity-title" id="nextStepTitle"></div>
+      <div class="script" id="nextStepText"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="tryAnother()">Try another strategy</button>
+        <button class="btn btn-secondary" onclick="repeatActivity()">Do this one again</button>
+      </div>
+    </div>
+
+    <div class="hist" id="sessionHist"></div>
+  </div>
+
+  <!-- BREATHING TAB -->
+  <div id="tabBreath" class="hidden">
+
+    <div class="card card-copper">
+      <div class="pattern-select">
+        <button class="pattern-btn active" id="patBox" onclick="setPattern('box')">Box (4-4-4-4)</button>
+        <button class="pattern-btn" id="patExt" onclick="setPattern('ext')">Extended exhale (4-6)</button>
+        <button class="pattern-btn" id="pat478" onclick="setPattern('478')">4-7-8</button>
+        <button class="pattern-btn" id="patCoherent" onclick="setPattern('coherent')">Coherent (5-5)</button>
+        <button class="pattern-btn" id="patSigh" onclick="setPattern('sigh')">Physiological sigh</button>
+      </div>
+
+      <div class="hist" id="roundLabel" style="text-align:center; margin-bottom:4px; min-height:14px;"></div>
+      <div class="breath-circle-wrap">
+        <div class="breath-circle" id="breathCircle">Get ready</div>
+      </div>
+      <div class="breath-count" id="breathCount"></div>
+      <div class="script" id="coachCaption" style="text-align:center; min-height:40px; margin-top:8px;"></div>
+
+      <div id="breathReady">
+        <button class="btn btn-primary" onclick="startBreathing()">Start</button>
+      </div>
+      <div id="breathActive" class="hidden center">
+        <button class="btn btn-secondary" onclick="stopBreathing()">Stop</button>
+      </div>
+    </div>
+
+    <div class="card card-gold">
+      <button class="btn-toggle" id="whenToggleBtn" onclick="toggleWhen()">When to use this pattern</button>
+      <div class="script hidden" id="patternWhen" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card card-slate">
+      <button class="btn-toggle" id="whyToggleBtn" onclick="toggleWhy()">Why breathing works</button>
+      <div class="script hidden" id="whyBreathingText" style="margin-top:10px;">
+        <p>Slow, controlled breathing signals your vagus nerve, one of the main switches between stress mode and calm mode in your body.</p>
+        <p>A longer or steadier exhale activates your parasympathetic nervous system, which slows your heart rate and lowers cortisol.</p>
+        <p>This is not a mood trick. It is a physical lever you can pull on purpose, even while your mind is still racing.</p>
+        <p>The physiological sigh, two short inhales followed by one long exhale, is the fastest known way to calm your body in real time. It is what your body does naturally when crying or after a wave of relief, and you can trigger it on purpose.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------- DATA ----------
+const bands = [
+  {
+    key: 'calm', range: [0,2], color: '#3FA34D', label: 'Calm',
+    activities: [
+      { title: 'Mindfulness body scan', goal: "This builds your ability to notice body sensations without reacting to them, strengthening the skill before you need it under real pressure.", script: ["Sit or lie down somewhere comfortable.", "Start at your feet. Notice any sensation there for a few seconds.", "Move your attention slowly up through your legs, stomach, chest, arms, and head.", "Don't change anything. Just notice what's there as you move through each part.", "Take your time. This works best slow."] },
+      { title: 'Gratitude log', goal: "This shifts your brain's attention toward what's working, which research links to lower baseline stress over time.", script: ["Think of three things, big or small, that you're glad happened today.", "Write each one down in a single sentence.", "For each one, write why it mattered, even briefly."] },
+      { title: 'Radical acceptance statement', goal: "This reduces the extra suffering that comes from fighting reality on top of the reality itself, which frees up energy you'd otherwise spend resisting.", script: ["Name the situation you're thinking about, just the facts.", "Say to yourself, this is what is happening right now.", "Say, fighting this fact is not the same as solving the problem.", "Say, I can accept this is real without agreeing it's fair or good."] },
+      { title: 'Pick your next small win', goal: "This builds momentum and a sense of control, which keeps your stress baseline from drifting upward over the day.", script: ["Look at what's ahead of you today.", "Pick one task you feel ready for, nothing big.", "Name it out loud or in writing.", "Notice that you get to choose what's next."] }
+    ]
+  },
+  {
+    key: 'mild', range: [3,4], color: '#9BBE2C', label: 'Mild',
+    activities: [
+      { title: 'Name it to tame it', goal: "Putting a word to what you're feeling engages your thinking brain and tends to lower the intensity of the feeling itself.", script: ["Pause and ask yourself what you're actually feeling right now.", "Find one or two words for it, frustrated, on edge, flat, whatever fits.", "Just naming it, you don't have to do anything else with it yet."] },
+      { title: 'Two minute task reset', goal: "Shifting focus to a small concrete action pulls attention away from internal distress and onto something you can finish.", script: ["Pick one small task you can finish in two minutes.", "Set a timer if that helps.", "Do that one task, start to finish, nothing else.", "Notice how it feels to complete something small on purpose."] },
+      { title: 'Weigh it out', goal: "This slows down an automatic reaction by giving your thinking brain something concrete to work with instead of just the feeling.", script: ["Name what you're noticing, a reaction, a pull to do something, or just unease.", "List one cost of acting on it right now.", "List one benefit of waiting or choosing differently.", "Decide which one matters more to you in this moment."] },
+      { title: 'Mindful check in', goal: "This pulls your attention out of your head and into your senses, which interrupts spiraling thoughts and lowers physical tension.", script: ["Name 3 things you can see around you right now.", "Name 3 things you can hear.", "Name 3 things you can physically touch from where you're sitting."] }
+    ]
+  },
+  {
+    key: 'moderate', range: [5,6], color: '#E0A800', label: 'Moderate',
+    activities: [
+      { title: '5-4-3-2-1 grounding', goal: "This pulls you out of looping thoughts and back into your senses, which lowers physical arousal and helps your thinking brain come back online.", script: ["Name 5 things you can see around you.", "Name 4 things you can touch from where you are.", "Name 3 things you can hear right now.", "Name 2 things you can smell.", "Name 1 thing you can taste.", "Go slow. Say each one out loud or in your head."] },
+      { title: 'Self soothing through one sense', goal: "Focused sensory input gives your nervous system something calming to latch onto instead of the stress signal it's currently running on.", script: ["Pick one sense to focus on for the next two minutes.", "Sight: look at something calming, the sky, a photo, anything pleasant to look at.", "Sound: play something soft or calming.", "Touch: hold something cozy, a blanket, soft fabric, or a pillow.", "Stay with that one sense fully for two minutes."] },
+      { title: 'ACCEPTS distraction', goal: "Deliberate distraction gives your nervous system a break from the stress response long enough for the intensity to come down on its own.", script: ["Pick one of these and do it for the next few minutes.", "Activity: do something that takes focus, clean, organize, play a game.", "Contribute: do something small for someone else.", "Opposite emotion: watch or read something that pulls you the other direction.", "Sensation: hold ice or splash cold water briefly.", "Pick whichever one feels most doable right now."] },
+      { title: 'Guided imagery and self encouragement', goal: "Picturing calm and recalling past coping primes your brain the same way actual calming experiences would, lowering the body's stress response.", script: ["Picture a place where you feel calm and safe. Notice details, colors, sounds.", "Stay with that image for a minute.", "Say to yourself, I've gotten through hard moments before.", "Say, this feeling will move, it already is."] }
+    ]
+  },
+  {
+    key: 'high', range: [7,8], color: '#E2722C', label: 'High',
+    activities: [
+      { title: 'TIPP: temperature', goal: "Cold on your face triggers the dive reflex, which slows your heart rate fast and works even when your thinking brain is offline.", script: ["Splash cold water on your face or hold something cold against your cheeks.", "If you can, dunk your face briefly in cold water.", "This slows your heart rate down on purpose. Give it 30 seconds to work."] },
+      { title: 'TIPP: intense exercise', goal: "Short bursts of intense movement burn off the adrenaline your body has already released, which is more effective than trying to think your way calm at this level.", script: ["Do jumping jacks, run in place, or move fast for 60 to 90 seconds.", "The goal is to burn off the adrenaline that's built up.", "Push until you're a little out of breath, then stop and notice the shift."] },
+      { title: 'Paired muscle relaxation', goal: "Tensing then releasing muscle groups gives your body a clear before and after signal, helping it recognize what relaxed actually feels like right now.", script: ["Clench your fists tightly for 5 seconds.", "Release and notice the difference.", "Do the same with your shoulders, then your jaw, then your legs.", "Work through each major muscle group one at a time."] },
+      { title: 'Grounding through your feet', goal: "Physical contact with the floor and naming concrete facts pulls your nervous system out of fight or flight and back into the present moment.", script: ["Plant both feet flat on the floor.", "Say out loud the date and time right now.", "Describe your immediate surroundings in a few short sentences."] }
+    ]
+  },
+  {
+    key: 'crisis', range: [9,10], color: '#C0392B', label: 'Crisis',
+    safety: "At this level, this tool is not a substitute for real support. If you are in danger or thinking about harming yourself, contact emergency services right now. In the US, you can call or text 988. Outside the US, search for your country's crisis line or contact your local emergency number.",
+    activities: [
+      { title: 'STOP skill', goal: "This interrupts an automatic reaction before it runs, giving you a deliberate pause instead of acting on autopilot.", script: ["Stop. Don't move or react yet.", "Take a step back, physically if you can.", "Observe what's happening around you and inside you, just notice.", "Proceed mindfully, choose your next action on purpose, not on autopilot."] },
+      { title: 'TIPP: temperature', goal: "Cold against your face triggers a reflex that slows your heart rate fast, working on your body directly when your mind is too overwhelmed to help itself.", script: ["Hold ice, or splash or immerse your face in cold water.", "This activates a reflex that slows your heart rate down fast.", "Stay with the cold for 15 to 30 seconds."] },
+      { title: 'Rhythmic movement', goal: "Steady repeated motion gives your nervous system a predictable signal to organize around, which can ease a state of overwhelm.", script: ["Start rocking gently, or walk back and forth slowly.", "Keep a steady, repeating rhythm.", "Stay with the movement for a minute or two."] },
+      { title: 'Reach your support', goal: "At this level, connection with another person regulates your nervous system in a way that no solo tool fully can.", script: ["Call or text a trusted person right now if you can.", "If you don't have anyone available, contact a crisis line or emergency services instead.", "You don't have to manage this completely alone."] }
+    ]
+  }
+];
+
+const breathPatterns = {
+  box: {
+    label: 'Box breathing', rounds: 4,
+    when: "Use this when you need to feel steady and focused, before a hard conversation, a meeting, or any moment you want a clear head.",
+    steps: [
+      ['Inhale', 4, "Deep inhale through your nose. This activates your vagus nerve and starts shifting your body out of stress mode."],
+      ['Hold', 4, "Hold gently. No strain. Just pause."],
+      ['Exhale', 4, "Slow exhale through your mouth. Each exhale lowers cortisol a little more."],
+      ['Hold', 4, "Hold at the bottom. Stay relaxed."]
+    ]
+  },
+  ext: {
+    label: 'Extended exhale', rounds: 5,
+    when: "Use this when you feel keyed up or anxious and need to come down quickly, like right before or after a tense interaction.",
+    steps: [
+      ['Inhale', 4, "Inhale through your nose, easy and unforced."],
+      ['Exhale', 6, "Long, slow exhale. A longer exhale than inhale tells your nervous system it's safe to relax."]
+    ]
+  },
+  '478': {
+    label: '4-7-8', rounds: 4,
+    when: "Use this when your mind is racing or you're struggling to settle down, including before sleep or after a stressful event.",
+    steps: [
+      ['Inhale', 4, "Inhale quietly through your nose."],
+      ['Hold', 7, "Hold the breath. This pause builds a little carbon dioxide, which helps trigger the calming response."],
+      ['Exhale', 8, "Exhale slowly through your mouth for the full count. This is the longest part on purpose."]
+    ]
+  },
+  coherent: {
+    label: 'Coherent', rounds: 6,
+    when: "Use this for steady, even regulation when you're not in acute distress but want to reset during a long day.",
+    steps: [
+      ['Inhale', 5, "Smooth inhale through your nose, even pace."],
+      ['Exhale', 5, "Smooth exhale, matching the same pace. Even breathing like this keeps your heart rate variability steady, a sign your body is regulating well."]
+    ]
+  },
+  sigh: {
+    label: 'Physiological sigh', rounds: 3,
+    when: "Use this when distress is high and you need the fastest reset available, this is the quickest known way to calm your body in real time.",
+    steps: [
+      ['Inhale', 2, "Quick inhale through your nose."],
+      ['Inhale again', 1, "Second short inhale on top of the first, filling your lungs a little further."],
+      ['Long exhale', 6, "Long, slow exhale through your mouth. This double inhale, long exhale pattern is what your body does naturally after crying, and it works just as well on purpose."]
+    ]
+  }
+};
+
+// ---------- STATE ----------
+let currentBandIndex = null;
+let currentActivityIndex = null;
+let currentStartingNumber = null;
+let usedActivityIndexes = [];
+let sessionHistory = [];
+let currentPattern = 'box';
+let breathing = false;
+let breathTimer = null;
+
+// ---------- SCALE ----------
+const scaleLabels = {
+  10: 'Extreme distress, worst imaginable',
+  9: 'Severe distress',
+  8: 'Very high distress',
+  7: 'High distress',
+  6: 'Distress is strong',
+  5: 'Moderate distress',
+  4: 'Mild to moderate distress',
+  3: 'Noticeable discomfort',
+  2: 'Mild distress',
+  1: 'Very slight distress',
+  0: 'Completely calm, no distress'
+};
+
+const scaleEmoji = {
+  10: '\u{1F635}', 9: '\u{1F628}', 8: '\u{1F627}', 7: '\u{1F61F}', 6: '\u{1F61E}',
+  5: '\u{1F615}', 4: '\u{1F642}', 3: '\u{1F610}', 2: '\u{1F60C}', 1: '\u{1F60A}', 0: '\u{1F60E}'
+};
+
+function colorForNum(n) {
+  for (const b of bands) {
+    if (n >= b.range[0] && n <= b.range[1]) return b.color;
+  }
+  return '#999';
+}
+
+function buildScaleInto(gridId, onClick) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = '';
+  for (let i = 10; i >= 0; i--) {
+    const row = document.createElement('button');
+    row.className = 'scale-row';
+    row.id = gridId + '-' + i;
+    row.onclick = () => onClick(i);
+
+    const numEl = document.createElement('div');
+    numEl.className = 'num-btn';
+    numEl.style.background = colorForNum(i);
+    numEl.textContent = i;
+
+    const emojiEl = document.createElement('div');
+    emojiEl.className = 'num-emoji';
+    emojiEl.textContent = scaleEmoji[i];
+
+    const textEl = document.createElement('div');
+    textEl.className = 'num-text';
+    textEl.style.background = colorForNum(i) + '22';
+    textEl.textContent = scaleLabels[i];
+
+    row.appendChild(numEl);
+    row.appendChild(emojiEl);
+    row.appendChild(textEl);
+    grid.appendChild(row);
+  }
+}
+
+function buildScale() {
+  buildScaleInto('scaleGrid', selectNumber);
+}
+
+function buildRecheckScale() {
+  buildScaleInto('recheckGrid', selectRecheckNumber);
+}
+
+function selectNumber(n) {
+  document.querySelectorAll('#scaleGrid .scale-row').forEach(b => b.classList.remove('selected'));
+  document.getElementById('scaleGrid-' + n).classList.add('selected');
+  document.getElementById('scaleSelectedLabel').textContent = 'You picked ' + n + ' ' + scaleEmoji[n] + ': ' + scaleLabels[n];
+
+  const bandIndex = bands.findIndex(b => n >= b.range[0] && n <= b.range[1]);
+  currentBandIndex = bandIndex;
+  currentStartingNumber = n;
+  sessionHistory.push(n);
+  usedActivityIndexes = [];
+  pickActivity();
+  document.getElementById('helpCard').classList.add('hidden');
+  document.getElementById('recheckCard').classList.add('hidden');
+  document.getElementById('nextStepCard').classList.add('hidden');
+  renderHistory();
+}
+
+function pickActivity() {
+  const band = bands[currentBandIndex];
+  const available = band.activities.map((_, i) => i).filter(i => !usedActivityIndexes.includes(i));
+  const pool = available.length ? available : band.activities.map((_, i) => i);
+  const idx = pool[Math.floor(Math.random() * pool.length)];
+  currentActivityIndex = idx;
+  usedActivityIndexes.push(idx);
+  renderActivity();
+}
+
+function renderActivity() {
+  const band = bands[currentBandIndex];
+  const activity = band.activities[currentActivityIndex];
+  const card = document.getElementById('activityCard');
+  card.classList.remove('hidden');
+  card.style.background = band.color + '1A';
+
+  const tag = document.getElementById('bandTag');
+  tag.textContent = band.label;
+  tag.style.background = band.color;
+  tag.style.color = 'white';
+
+  document.getElementById('activityTitle').textContent = activity.title;
+
+  const goalLine = document.getElementById('goalLine');
+  goalLine.textContent = activity.goal || '';
+
+  const safetyBox = document.getElementById('safetyBox');
+  if (band.safety) {
+    safetyBox.innerHTML = '<div class="safety-box">' + band.safety + '</div>';
+  } else {
+    safetyBox.innerHTML = '';
+  }
+
+  const scriptDiv = document.getElementById('activityScript');
+  scriptDiv.innerHTML = activity.script.map(line => '<p>' + line + '</p>').join('');
+
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function swapActivity() {
+  pickActivity();
+}
+
+function finishActivity() {
+  document.getElementById('helpCard').classList.remove('hidden');
+  document.getElementById('helpCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function proceedToRecheck() {
+  document.getElementById('helpCard').classList.add('hidden');
+  document.getElementById('recheckCard').classList.remove('hidden');
+  buildRecheckScale();
+  document.getElementById('recheckCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+let startingNumberForActivity = null;
+
+function selectRecheckNumber(n) {
+  document.querySelectorAll('#recheckGrid .scale-row').forEach(b => b.classList.remove('selected'));
+  document.getElementById('recheckGrid-' + n).classList.add('selected');
+
+  const before = sessionHistory[sessionHistory.length - 1];
+  document.getElementById('recheckCard').classList.add('hidden');
+  sessionHistory.push(n);
+  currentStartingNumber = n;
+  renderHistory();
+
+  const nextCard = document.getElementById('nextStepCard');
+  nextCard.classList.remove('hidden');
+  const titleEl = document.getElementById('nextStepTitle');
+  const textEl = document.getElementById('nextStepText');
+
+  if (n < before) {
+    titleEl.textContent = 'You went from ' + before + ' to ' + n + '. That moved in the right direction.';
+    textEl.innerHTML = '<p>You can keep going with another strategy or repeat this one.</p>';
+  } else if (n === before) {
+    titleEl.textContent = 'You went from ' + before + ' to ' + n + '. No real shift yet, and that is okay.';
+    textEl.innerHTML = '<p>Try a different strategy from this same level.</p>';
+  } else {
+    titleEl.textContent = 'You went from ' + before + ' to ' + n + '. That went the other way.';
+    textEl.innerHTML = '<p>Try a different strategy. If this keeps climbing, the Crisis level tools and reaching a real person are worth considering early, not as a last resort.</p>';
+  }
+
+  nextCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function tryAnother() {
+  document.getElementById('nextStepCard').classList.add('hidden');
+  pickActivity();
+}
+
+function repeatActivity() {
+  document.getElementById('nextStepCard').classList.add('hidden');
+  renderActivity();
+}
+
+function renderHistory() {
+  const hist = document.getElementById('sessionHist');
+  if (sessionHistory.length < 2) { hist.textContent = ''; return; }
+  hist.textContent = 'This sitting: ' + sessionHistory.join(' \u2192 ');
+}
+
+// ---------- TABS ----------
+function showTab(tab) {
+  document.getElementById('tabCheck').classList.toggle('hidden', tab !== 'check');
+  document.getElementById('tabBreath').classList.toggle('hidden', tab !== 'breath');
+  document.getElementById('tabCheckBtn').classList.toggle('active', tab === 'check');
+  document.getElementById('tabBreathBtn').classList.toggle('active', tab === 'breath');
+  if (tab !== 'breath' && breathing) stopBreathing();
+}
+
+// ---------- BREATHING ----------
+function setPattern(p) {
+  currentPattern = p;
+  document.getElementById('patBox').classList.toggle('active', p === 'box');
+  document.getElementById('patExt').classList.toggle('active', p === 'ext');
+  document.getElementById('pat478').classList.toggle('active', p === '478');
+  document.getElementById('patCoherent').classList.toggle('active', p === 'coherent');
+  document.getElementById('patSigh').classList.toggle('active', p === 'sigh');
+  if (breathing) stopBreathing();
+  const pattern = breathPatterns[p];
+  document.getElementById('patternWhen').innerHTML = '<p>' + pattern.when + '</p>';
+  document.getElementById('coachCaption').textContent =
+    "We'll do " + pattern.rounds + " rounds of " + pattern.label + ". Tap start when you're ready.";
+  document.getElementById('roundLabel').textContent = '';
+  document.getElementById('breathCircle').textContent = 'Get ready';
+  document.getElementById('breathCircle').style.transform = 'scale(1)';
+  document.getElementById('breathCircle').style.background = 'var(--lightteal)';
+  document.getElementById('breathCount').textContent = '';
+  document.getElementById('breathReady').classList.remove('hidden');
+  document.getElementById('breathActive').classList.add('hidden');
+}
+
+function toggleWhen() {
+  document.getElementById('patternWhen').classList.toggle('hidden');
+}
+
+function toggleWhy() {
+  document.getElementById('whyBreathingText').classList.toggle('hidden');
+}
+
+let breathStepIndex = 0;
+let breathRound = 1;
+let breathSecondsLeft = 0;
+
+function startBreathing() {
+  breathing = true;
+  breathStepIndex = 0;
+  breathRound = 1;
+  document.getElementById('breathReady').classList.add('hidden');
+  document.getElementById('breathActive').classList.remove('hidden');
+
+  const circle = document.getElementById('breathCircle');
+  let count = 3;
+  circle.style.transform = 'scale(1)';
+  circle.style.background = 'var(--navy)';
+  circle.textContent = count;
+  document.getElementById('coachCaption').textContent = 'Get centered. Starting in a moment.';
+  document.getElementById('roundLabel').textContent = '';
+
+  const readyTimer = setInterval(() => {
+    count--;
+    if (count > 0) {
+      circle.textContent = count;
+    } else {
+      clearInterval(readyTimer);
+      if (breathing) runBreathStep();
+    }
+  }, 1000);
+}
+
+function stopBreathing() {
+  breathing = false;
+  clearTimeout(breathTimer);
+  document.getElementById('breathActive').classList.add('hidden');
+  document.getElementById('breathReady').classList.remove('hidden');
+  document.getElementById('breathCircle').textContent = 'Get ready';
+  document.getElementById('breathCircle').style.transform = 'scale(1)';
+  document.getElementById('breathCircle').style.background = 'var(--lightteal)';
+  document.getElementById('breathCount').textContent = '';
+  document.getElementById('roundLabel').textContent = '';
+  document.getElementById('coachCaption').textContent = '';
+}
+
+function runBreathStep() {
+  if (!breathing) return;
+  const pattern = breathPatterns[currentPattern];
+  const steps = pattern.steps;
+  const stepNum = breathStepIndex % steps.length;
+  const [label, duration, caption] = steps[stepNum];
+  const circle = document.getElementById('breathCircle');
+
+  document.getElementById('roundLabel').textContent = 'Round ' + breathRound + ' of ' + pattern.rounds;
+  document.getElementById('coachCaption').textContent = caption;
+
+  circle.textContent = label;
+  circle.style.transition = 'transform ' + duration + 's ease-in-out, background-color ' + Math.min(duration, 1.2) + 's ease-in-out';
+  if (label === 'Inhale') {
+    circle.style.transform = 'scale(1.4)';
+    circle.style.background = '#BF533B';
+  } else if (label === 'Inhale again') {
+    circle.style.transform = 'scale(1.55)';
+    circle.style.background = '#E0901A';
+  } else if (label.toLowerCase().indexOf('exhale') > -1) {
+    circle.style.transform = 'scale(0.85)';
+    circle.style.background = '#E0A800';
+  } else {
+    circle.style.transform = 'scale(1.4)';
+    circle.style.background = '#8B2635';
+  }
+
+  breathSecondsLeft = duration;
+  document.getElementById('breathCount').textContent = breathSecondsLeft;
+
+  const countdown = setInterval(() => {
+    breathSecondsLeft--;
+    if (breathSecondsLeft >= 0) {
+      document.getElementById('breathCount').textContent = breathSecondsLeft;
+    }
+    if (breathSecondsLeft <= 0) {
+      clearInterval(countdown);
+    }
+  }, 1000);
+
+  breathTimer = setTimeout(() => {
+    breathStepIndex++;
+    if (breathStepIndex % steps.length === 0) {
+      breathRound++;
+      if (breathRound > pattern.rounds) {
+        stopBreathing();
+        document.getElementById('coachCaption').textContent = "Nice work. You can do another set or pick a new pattern.";
+        return;
+      }
+    }
+    runBreathStep();
+  }, duration * 1000);
+}
+
+// ---------- INIT ----------
+buildScale();
+setPattern('box');
+</script>
+</body>
+</html>
